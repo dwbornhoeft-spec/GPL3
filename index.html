@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Mystery Inc. Member Are You?</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d3b3b 0%, #0a2e2e 40%, #071f1f 100%);
+    font-family: Georgia, serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .container { width: 100%; max-width: 660px; }
+
+  /* INTRO */
+  .title-box {
+    background: linear-gradient(135deg, #5a9e00, #3d7000);
+    border-radius: 20px 20px 40px 40px;
+    padding: 8px 28px 14px;
+    text-align: center; margin-bottom: 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+  .title-box h1 {
+    color: #FF8C00; font-size: clamp(22px,5vw,36px); font-family: Impact, Arial Black, sans-serif;
+    font-weight: 900; text-shadow: 3px 3px 0 #7B3500, -1px -1px 0 #7B3500; letter-spacing: 1px;
+  }
+  .title-box h2 { color: white; font-size: clamp(13px,2.5vw,18px); font-weight: 400; letter-spacing: 3px; margin-top: 4px; }
+  .intro-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 22px 24px; margin-bottom: 24px;
+  }
+  .intro-card p { color: #a0e0d0; font-size: 15px; line-height: 1.7; margin-bottom: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 700; }
+
+  /* BUTTONS */
+  .btn-start {
+    display: block; width: 100%; background: linear-gradient(135deg, #FF8C00, #e07000);
+    color: white; border: none; border-radius: 50px; padding: 16px;
+    font-size: 18px; font-family: Impact, sans-serif; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer; text-align: center;
+    box-shadow: 0 6px 30px rgba(255,140,0,0.35), 0 2px 0 #7B3500;
+    transition: transform 0.15s;
+  }
+  .btn-start:hover { transform: translateY(-2px); }
+
+  /* QUIZ */
+  .progress-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .progress-row span { color: #6ee7d0; font-size: 13px; font-family: monospace; letter-spacing: 1px; }
+  .progress-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #FF8C00, #FB923C); border-radius: 10px; transition: width 0.5s ease; }
+  .question-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px; padding: 28px 24px 20px; margin-bottom: 16px; text-align: center;
+  }
+  .q-emoji { font-size: 48px; margin-bottom: 12px; }
+  .question-card h2 { color: white; font-size: clamp(16px,3vw,21px); line-height: 1.4; }
+  .answers { display: flex; flex-direction: column; gap: 10px; }
+  .ans-btn {
+    background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 14px 18px; color: white; font-size: 15px;
+    font-family: Georgia, serif; text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; transition: all 0.2s;
+    line-height: 1.4;
+  }
+  .ans-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); }
+  .ans-btn.selected { transform: scale(1.02); }
+  .ans-btn.faded { opacity: 0.3; cursor: default; }
+  .ans-label { font-size: 20px; flex-shrink: 0; width: 28px; }
+
+  /* RESULT */
+  .result-card {
+    border-radius: 24px; padding: 30px 26px; margin-bottom: 18px;
+    text-align: center;
+  }
+  .result-name { font-size: clamp(28px,6vw,42px); font-family: Impact, Arial Black, sans-serif; letter-spacing: 2px; margin: 6px 0 4px; }
+  .belbin-badge { display: inline-block; border-radius: 20px; padding: 5px 16px; margin-bottom: 18px; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+  .result-quote {
+    font-style: italic; font-size: 16px; color: #a0e0d0; text-align: left;
+    padding: 12px 16px; background: rgba(255,255,255,0.04);
+    border-radius: 0 10px 10px 0; margin-bottom: 18px;
+  }
+  .result-desc { color: rgba(255,255,255,0.85); font-size: 15px; line-height: 1.7; text-align: left; margin-bottom: 16px; }
+  .motivation-row {
+    background: rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+  }
+  .mot-label { color: rgba(255,255,255,0.45); font-size: 11px; text-transform: uppercase; letter-spacing: 2px; }
+  .mot-value { font-size: 15px; font-weight: 700; }
+  .profile-box {
+    background: rgba(255,255,255,0.04); border-radius: 16px; padding: 16px 20px; margin-bottom: 18px;
+  }
+  .profile-label { color: rgba(255,255,255,0.4); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-family: monospace; margin-bottom: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-name { width: 72px; font-size: 13px; font-weight: 700; }
+  .bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 10px; transition: width 0.8s ease; }
+  .bar-pct { width: 32px; font-size: 12px; color: rgba(255,255,255,0.4); text-align: right; }
+  .btn-retry {
+    background: transparent; color: #6ee7d0; border: 2px solid rgba(110,231,208,0.3);
+    border-radius: 50px; padding: 12px 32px; font-size: 15px; cursor: pointer;
+    font-family: Georgia, serif; letter-spacing: 1px; transition: all 0.2s; display: block; margin: 0 auto;
+  }
+  .btn-retry:hover { background: rgba(110,231,208,0.08); border-color: rgba(110,231,208,0.6); }
+
+  .screen { animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bounceIn { 0% { opacity: 0; transform: scale(0.85); } 60% { transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
+  .bounce { animation: bounceIn 0.6s ease; }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+const questions = [
+  {
+    emoji: "🔦",
+    question: "A mysterious situation arises. What's your first move?",
+    answers: [
+      { text: "Immediately assign everyone a role and split up", char: "fred" },
+      { text: "Start gathering intel from anyone nearby", char: "daphne" },
+      { text: "Analyze the clues and form a hypothesis", char: "velma" },
+      { text: "Nervously suggest we maybe… don't investigate?", char: "shaggy" },
+      { text: "Stick close to your best friend and stay alert", char: "scooby" },
+    ]
+  },
+  {
+    emoji: "💪",
+    question: "What motivates you to keep going when things get scary?",
+    answers: [
+      { text: "The thrill of leadership and solving the problem", char: "fred" },
+      { text: "Helping the whole team succeed together", char: "daphne" },
+      { text: "Pure intellectual curiosity — I MUST know the answer", char: "velma" },
+      { text: "Snacks. Definitely the promise of snacks.", char: "shaggy" },
+      { text: "Loyalty to my crew — can't let them down", char: "scooby" },
+    ]
+  },
+  {
+    emoji: "📊",
+    question: "In Tuckman's model, which stage is your comfort zone?",
+    answers: [
+      { text: "Forming — I love getting people organized from the start", char: "fred" },
+      { text: "Norming — once everyone's role is clear, I shine", char: "daphne" },
+      { text: "Storming — I'll challenge bad ideas to find the truth", char: "velma" },
+      { text: "Honestly? I'm hoping we adjourn… quickly.", char: "shaggy" },
+      { text: "Performing — I love when the whole team clicks", char: "scooby" },
+    ]
+  },
+  {
+    emoji: "🪤",
+    question: "A trap needs to be set for the villain. Your role?",
+    answers: [
+      { text: "I design the trap and direct everyone's position", char: "fred" },
+      { text: "I scope the location and coordinate logistics", char: "daphne" },
+      { text: "I calculate the exact timing and variables", char: "velma" },
+      { text: "I'm the bait. I'm always the bait. Send help.", char: "shaggy" },
+      { text: "I trigger the mechanism at exactly the right moment", char: "scooby" },
+    ]
+  },
+  {
+    emoji: "🧩",
+    question: "Which Belbin role sounds most like you?",
+    answers: [
+      { text: "Coordinator/Shaper — I drive results and lead", char: "fred" },
+      { text: "Resource Investigator — I network and explore", char: "daphne" },
+      { text: "Plant/Specialist — I generate ideas and deep expertise", char: "velma" },
+      { text: "Implementer — I follow through on the plan", char: "shaggy" },
+      { text: "Completer Finisher — I make sure nothing falls through", char: "scooby" },
+    ]
+  }
+];
+
+const characters = {
+  fred:   { name: "Fred Jones",   emoji: "🔵", color: "#4A9EFF", belbin: "Coordinator / Shaper",               trait: "Leadership & Achievement",   quote: '"Let\'s split up and look for clues!"', desc: "You're a natural leader who thrives on organizing chaos into action. You define objectives, assign roles, and keep the team moving forward — even when everyone else wants to run away. Mystery Inc. wouldn't get far without your plans (even the risky ones involving hay bales)." },
+  daphne: { name: "Daphne Blake",  emoji: "🟣", color: "#C084FC", belbin: "Resource Investigator / Team Worker", trait: "Helping the Group Succeed",    quote: '"Maybe there\'s a clue around here."',  desc: "You're the glue that holds the group together. You gather information, explore new leads, and keep team morale high. Your social skills and collaborative nature make you invaluable — and you're always first to notice something suspicious." },
+  velma:  { name: "Velma Dinkley", emoji: "🟠", color: "#FB923C", belbin: "Plant / Specialist",                  trait: "Curiosity & Knowledge",      quote: '"Jinkies! I think I\'ve solved it!"',   desc: "You're the brains of the operation. Your intellectual curiosity drives you to analyze every clue, generate creative solutions, and deliver the breakthrough insight that cracks the case. Without your expertise, the mystery would never get solved." },
+  shaggy: { name: "Shaggy Rogers", emoji: "🟡", color: "#A3E635", belbin: "Team Worker / Implementer",           trait: "Snacks & Reluctant Bravery", quote: '"Why am I always the bait?!"',          desc: "Don't let the fear fool you — you carry out the plan when it counts. You keep the group emotionally connected, provide humor under pressure, and when the team needs someone to execute Fred's plan (or be bait), you come through every time." },
+  scooby: { name: "Scooby-Doo",    emoji: "🟤", color: "#D97706", belbin: "Team Worker / Completer Finisher",    trait: "Loyalty & Finishing Strong", quote: '"Ruh-roh, Raggy!"',                    desc: "You're detail-oriented, loyal, and always there for your teammates. You notice the things others miss, help bring tasks to completion, and build cooperation through sheer warmth. When the hay bale needs triggering, you're on it." },
+};
+
+const charOrder = ["fred","daphne","velma","shaggy","scooby"];
+
+let state = { screen: "intro", current: 0, scores: {fred:0,daphne:0,velma:0,shaggy:0,scooby:0}, selected: null, shuffled: questions.map(q => [...q.answers].sort(()=>Math.random()-0.5)) };
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.screen === "intro") app.innerHTML = renderIntro();
+  else if (state.screen === "quiz") app.innerHTML = renderQuiz();
+  else app.innerHTML = renderResult();
+  attachEvents();
+}
+
+function renderIntro() {
+  const tags = charOrder.map(k => {
+    const c = characters[k];
+    return `<span class="tag" style="background:${c.color}22;border:1px solid ${c.color}55;color:${c.color}">${c.emoji} ${c.name.split(" ")[0]}</span>`;
+  }).join("");
+  return `
+  <div class="screen" style="text-align:center">
+    <div style="font-size:64px;margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5))">🔍</div>
+    <div class="title-box">
+      <h1>WHICH MYSTERY INC.</h1>
+      <h2>member are you?</h2>
+    </div>
+    <div class="intro-card">
+      <p>Based on the <strong style="color:#FB923C">Belbin Team Role Theory</strong> from your presentation, answer 5 questions to discover which Mystery Inc. member matches your organizational behavior style.</p>
+      <div class="tags">${tags}</div>
+    </div>
+    <button class="btn-start" id="startBtn">🐾 Let's Investigate!</button>
+  </div>`;
+}
+
+function renderQuiz() {
+  const q = questions[state.current];
+  const answers = state.shuffled[state.current];
+  const pct = Math.round(((state.current + 1) / questions.length) * 100);
+  const letters = ["A","B","C","D","E"];
+
+  const answerHTML = answers.map((ans, i) => {
+    const c = characters[ans.char];
+    let cls = "ans-btn";
+    let borderStyle = "";
+    let bgStyle = "";
+    let labelContent = letters[i] + ")";
+    if (state.selected !== null) {
+      if (state.selected === ans.char) {
+        cls += " selected";
+        borderStyle = `border-color:${c.color}`;
+        bgStyle = `background:${c.color}22`;
+        labelContent = "✅";
+      } else {
+        cls += " faded";
+      }
+    }
+    return `<button class="${cls}" style="${bgStyle};${borderStyle}" data-char="${ans.char}" ${state.selected !== null ? "disabled" : ""}>
+      <span class="ans-label">${labelContent}</span>
+      <span>${ans.text}</span>
+      ${state.selected === ans.char ? `<span style="margin-left:auto;color:${c.color};font-size:13px;font-weight:700;flex-shrink:0">${c.name.split(" ")[0]}</span>` : ""}
+    </button>`;
+  }).join("");
+
+  return `
+  <div class="screen">
+    <div class="progress-row">
+      <span>QUESTION ${state.current + 1} OF ${questions.length}</span>
+      <span>${pct}%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="question-card">
+      <div class="q-emoji">${q.emoji}</div>
+      <h2>${q.question}</h2>
+    </div>
+    <div class="answers">${answerHTML}</div>
+  </div>`;
+}
+
+function renderResult() {
+  const sorted = charOrder.slice().sort((a,b) => state.scores[b] - state.scores[a]);
+  const winner = sorted[0];
+  const c = characters[winner];
+
+  const barsHTML = sorted.map(k => {
+    const ch = characters[k];
+    const pct = Math.round((state.scores[k] / questions.length) * 100);
+    return `<div class="bar-row">
+      <span class="bar-name" style="color:${ch.color}">${ch.name.split(" ")[0]}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${ch.color}"></div></div>
+      <span class="bar-pct">${pct}%</span>
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="screen bounce" style="text-align:center">
+    <p style="color:#6ee7d0;letter-spacing:4px;font-size:13px;text-transform:uppercase;margin-bottom:8px;font-family:monospace">🔍 Mystery Solved! You are...</p>
+    <div class="result-card" style="background:linear-gradient(135deg,${c.color}18,${c.color}08);border:2px solid ${c.color}66;box-shadow:0 0 40px ${c.color}22">
+      <div style="font-size:56px;margin-bottom:6px">${c.emoji}</div>
+      <div class="result-name" style="color:${c.color}">${c.name}</div>
+      <div class="belbin-badge" style="background:${c.color}33;border:1px solid ${c.color}66;color:${c.color}">${c.belbin}</div>
+      <div class="result-quote" style="border-left:3px solid ${c.color}">${c.quote}</div>
+      <p class="result-desc">${c.desc}</p>
+      <div class="motivation-row">
+        <span style="font-size:20px">⚡</span>
+        <div>
+          <div class="mot-label">Primary Motivation</div>
+          <div class="mot-value" style="color:${c.color}">${c.trait}</div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-box">
+      <div class="profile-label">Your Full Profile</div>
+      ${barsHTML}
+    </div>
+    <button class="btn-retry" id="retryBtn">🔄 Take Again</button>
+  </div>`;
+}
+
+function attachEvents() {
+  const startBtn = document.getElementById("startBtn");
+  if (startBtn) startBtn.onclick = () => { state.screen = "quiz"; render(); };
+
+  const retryBtn = document.getElementById("retryBtn");
+  if (retryBtn) retryBtn.onclick = () => {
+    state = { screen: "intro", current: 0, scores: {fred:0,daphne:0,velma:0,shaggy:0,scooby:0}, selected: null, shuffled: questions.map(q => [...q.answers].sort(()=>Math.random()-0.5)) };
+    render();
+  };
+
+  document.querySelectorAll(".ans-btn:not([disabled])").forEach(btn => {
+    btn.onclick = () => {
+      const char = btn.dataset.char;
+      state.selected = char;
+      state.scores[char]++;
+      render();
+      setTimeout(() => {
+        if (state.current < questions.length - 1) {
+          state.current++;
+          state.selected = null;
+          render();
+        } else {
+          state.screen = "result";
+          render();
+        }
+      }, 750);
+    };
+  });
+}
+
+render();
+</script>
+</body>
+</html>
